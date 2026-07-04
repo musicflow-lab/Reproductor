@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<!-- Esta línea es clave para que se vea bien en celulares -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reproductor de Música</title>
+
+<!-- ¡Aquí está el ícono para la pestaña de la página! -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎧</text></svg>">
+
+<!-- Importar Google Fonts para una tipografía más moderna -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Importar Font Awesome para los íconos -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+<style>
+:root {
+    --bg-main: #0a0a0f;
+    --bg-card: #12121e;
+    --bg-hover: #1e1e30;
+    --accent: #00ffd5;
+    --accent-glow: rgba(0, 255, 213, 0.5);
+    --text-main: #ffffff;
+    --text-muted: #a0a0b0;
+    --font-family: 'Poppins', sans-serif;
+}
+
+body {
+    margin: 0;
+    font-family: var(--font-family);
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    padding-bottom: 110px; /* Espacio para que el reproductor no tape canciones */
+}
+
+h1 {
+    text-align: center;
+    padding: 30px 20px 10px 20px;
+    color: var(--accent);
+    font-size: 2rem;
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-weight: 700;
+}
+
+.subtitulo {
+    text-align: center;
+    color: var(--text-muted);
+    margin-bottom: 30px;
+    font-size: 0.9rem;
+    font-weight: 400;
+}
+
+#lista {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 0 16px;
+}
+
+.cancion {
+    display: flex;
+    align-items: center;
+    padding: 14px 20px;
+    margin-bottom: 10px;
+    background: var(--bg-card);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(255, 255, 255, 0.03);
+    position: relative;
+    overflow: hidden;
+}
+
+.cancion:hover {
+    background: var(--bg-hover);
+    transform: translateY(-2px);
+    border-color: rgba(0, 255, 213, 0.3);
+}
+
+.cancion.activa {
+    background: rgba(0, 255, 213, 0.1);
+    border-color: var(--accent);
+    box-shadow: 0 4px 15px var(--accent-glow);
+}
+
+.cancion.activa .nombre-cancion {
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.cancion.activa .icono-cancion {
+    color: var(--accent);
+}
+
+.icono-cancion {
+    margin-right: 15px;
+    font-size: 1rem;
+    color: var(--text-muted);
+    transition: color 0.3s ease;
+    width: 20px;
+    text-align: center;
+}
+
+.nombre-cancion {
+    flex-grow: 1;
+    font-size: 0.95rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 500;
+}
+
+.icono-play-list {
+    margin-left: 15px;
+    font-size: 1.2rem;
+    color: var(--accent);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.cancion:hover .icono-play-list {
+    opacity: 0.7;
+}
+
+.cancion.activa .icono-play-list {
+    opacity: 1;
+}
+
+/* Contenedor del Reproductor Fijo Abajo */
+.player-container {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(to top, #06060a 80%, rgba(6, 6, 10, 0.9));
+    padding: 20px;
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(10px);
+    z-index: 100;
+}
+
+.player-wrapper {
+    max-width: 700px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#ahora-suena {
+    font-size: 0.85rem;
+    color: var(--accent);
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 600;
+}
+
+audio {
+    width: 100%;
+    height: 40px;
+    outline: none;
+}
+
+audio::-webkit-media-controls-enclosure {
+    background-color: #1e1e30;
+}
+
+@media (min-width: 768px) {
+    h1 {
+        font-size: 2.5rem;
+    }
+    .cancion {
+        padding: 16px 24px;
+    }
+    .nombre-cancion {
+        font-size: 1.05rem;
+    }
+    .icono-cancion {
+        font-size: 1.1rem;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<h1><i class="fas fa-bolt"></i> Mi Música</h1>
+<p class="subtitulo">Dale play y que empiece la fiesta</p>
+
+<div id="lista"></div>
+
+<div class="player-container">
+    <div class="player-wrapper">
+        <div id="ahora-suena"><i class="fas fa-music"></i> Elige un tema para arrancar</div>
+        <audio id="player" controls></audio>
+    </div>
+</div>
+
+<script>
+const canciones = [
+    { nombre:"Te falta sufrir - Agrupación Marilyn", url:"https://archive.org/download/lucas-sugo-zapada-en-vivo-en-un-poco-de-ruido-mp-3-160-k/04.%20Te%20falta%20sufrir%20-%20Agrupaci%C3%B3n%20Marilyn%20-%20Historias%20%282006%29%28MP3_160K%29.mp3" },
+    { nombre:"A quemarropa - Sentimientos encontrados", url:"https://archive.org/download/lucas-sugo-zapada-en-vivo-en-un-poco-de-ruido-mp-3-160-k/A%20quemarropa%20%28Disco%20Sentimientos%20encontrados%202014%29%28MP3_160K%29.mp3" },
+    { nombre:"Adiós Amor", url:"https://archive.org/download/lucas-sugo-zapada-en-vivo-en-un-poco-de-ruido-mp-3-160-k/Adi%C3%B3s_%20Adi%C3%B3s%20Amor%28MP3_160K%29.mp3" },
+    { nombre:"Alto Flash Villa Tour", url:"https://archive.org/download/lucas-sugo-zapada-en-vivo-en-un-poco-de-ruido-mp-3-160-k/Alto%20Flash%20Villa%20Tour%28MP3_160K%29.mp3" },
+    { nombre:"Bad Bunny - Booker T", url:"https://archive.org/download/lucas-sugo-zapada-en-vivo-en-un-poco-de-ruido-mp-3-160-k/BAD%20BUNNY%20-%20BOOKER%20T%20%28Video%20Oficial%29%28MP3_160K%29.mp3" },
+    { nombre:"Callejero Fino - Pa Tra RKT", url:"https://archive.org/download/lucas-sugo-zapada-en-vivo-en-un-poco-de-ruido-mp-3-160-k/CALLEJERO%20FINO%20-%20%F0%9F%87%A6%F0%9F%87%B7PA%20TRA%20RKT%F0%9F%87%A6%F0%9F%87%B7%20ft%20Pusho%20Dj%28MP3_160K%29.mp3" },
+    { nombre:"Chocolate - Callejero Fino", url:"https://archive.org/download/lucas-sugo-zapada-en-vivo-en-un-poco-de-ruido-mp-3-160-k/CALLEJERO%20FINO%20-%20%F0%9F%8D%AB%20CHOCOLATE%20%F0%9F%8D%AB%28MP3_160K%29.mp3" },
+    { nombre:"Que te vaya bien", url:"https://archive.org/download/lucas-sugo-zapada-en-vivo-en-un-poco-de-ruido-mp-3-160-k/CALLEJERO%20FINO%20-%20%F0%9F%A5%80%20QUE%20TE%20VAYA%20BIEN%20%F0%9F%A5%80%28MP3_160K%29.mp3" },
+    { nombre:"Cris MJ - Si No Es Contigo Remix", url:"https://archive.org/download/lucas-sugo-zapada-en-vivo-en-un-poco-de-ruido-mp-3-160-k/Cris%20MJ_%20Kali%20Uchis_%20JHAYCO%20-%20SI%20NO%20ES%20CONTIGO%20REMIX%28MP3_160K%29.mp3" },
+    { nombre:"El Tecla - A Chillar a otra parte", url:"https://archive.org/download/lucas-sugo-zapada-en-vivo-en-un-poco-de-ruido-mp-3-160-k/El%20Tecla%20-%20A%20Chillar%20a%20otra%20parte%20%E2%94%82%20Video%20con%20Letra%28MP3_160K%29.mp3" },
+    { nombre:"Esclava Remix", url:"https://archive.org/download/lucas-sugo-zapada-en-vivo-en-un-poco-de-ruido-mp-3-160-k/Esclava%20%28Remix%29%28MP3_160K%29.mp3" },
+    { nombre:"Estoy Buscando un Amor", url:"https://archive.org/download/lucas-sugo-zapada-en-vivo-en-un-poco-de-ruido-mp-3-160-k/Estoy%20Buscando%20un%20Amor%28MP3_160K%29.mp3" },
+    { nombre:"Estoy Solo", url:"https://archive.org/download/lucas-sugo-zapada-en-vivo-en-un-poco-de-ruido-mp-3-160-k/Estoy%20Solo%28MP3_160K%29.mp3" },
+    { nombre:"Gracias Mamá", url:"https://archive.org/download/lucas-sugo-zapada-en-vivo-en-un-poco-de-ruido-mp-3-160-k/Gracias%20Mam%C3%A1%28MP3_160K%29.mp3" },
+    { nombre:"Hawai - Herederos para vos", url:"https://archive.org/download/lucas-sugo-zapada-en-vivo-en-un-poco-de-ruido-mp-3-160-k/Herederos%20para%20vos%20-%20Hawai%28MP3_160K%29.mp3" },
+    { nombre:"Skokka - Huan62", url:"https://archive.org/download/lucas-sugo-zapada-en-vivo-en-un-poco-de-ruido-mp-3-160-k/Huan62%20-%20Skokka%20%28Lyrics%29%28MP3_160K%29.mp3" },
+    { nombre:"Finochetto - L-Gante ft Ponte Perro", url:"https://archive.org/download/lucas-sugo-zapada-en-vivo-en-un-poco-de-ruido-mp-3-160-k/L-Gante%20ft%20Ponte%20perro%20-%20Finochetto%28MP3_160K%29.mp3" },
+    { nombre:"Muchacha Enamorada - LA BASE", url:"https://archive.org/download/lucas-sugo-zapada-en-vivo-en-un-poco-de-ruido-mp-3-160-k/LA%20BASE%20-%20Muchacha%20Enamorada%28MP3_160K%29.mp3" },
+    { nombre:"Mi Santo - Ponte Perro", url:"https://archive.org/download/lucas-sugo-zapada-en-vivo-en-un-poco-de-ruido-mp-3-160-k/Ponte%20Perro%20-%20Mi%20santo%20_%20A%20COLORS%20SHOW%28MP3_160K%29.mp3" },
+    { nombre:"Yo Corro - La Base", url:"https://archive.org/download/lucas-sugo-zapada-en-vivo-en-un-poco-de-ruido-mp-3-160-k/La%20Base%20-%20Yo%20Corro%28MP3_160K%29.mp3" }
+];
+
+const lista = document.getElementById("lista");
+const player = document.getElementById("player");
+const ahoraSuena = document.getElementById("ahora-suena");
+
+canciones.forEach((c, index) => {
+    let div = document.createElement("div");
+    div.className = "cancion";
+    
+    div.innerHTML = `
+        <i class="fas fa-bolt icono-cancion"></i>
+        <span class="nombre-cancion">${c.nombre}</span>
+        <i class="fas fa-play-circle icono-play-list"></i>
+    `;
+    
+    div.onclick = () => {
+        document.querySelectorAll('.cancion').forEach(el => el.classList.remove('activa'));
+        div.classList.add('activa');
+        ahoraSuena.innerHTML = `<i class="fas fa-volume-up"></i> Reproduciendo: ${c.nombre}`;
+        player.src = c.url;
+        player.play();
+    };
+    
+    lista.appendChild(div);
+});
+</script>
+
+</body>
+</html>
